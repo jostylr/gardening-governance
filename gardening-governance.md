@@ -157,7 +157,7 @@ src/reader/            browser interaction, private storage, export and import
 src/author/            loopback preview, sidebar, notebook writer and triage
 notes/                 to-deal-with.md and handled.md
 tests/fixtures/        miniature garden, old releases, synthetic reader backups
-dist/                  generated public files
+docs/                  generated public files for GitHub Pages
 ```
 
 1. **Initialize.** Pin a tested Bun version and commit migrations and lockfile. `bun run db:init` creates or migrates the local file and verifies its schema version. Use the built-in SQLite driver for transactions and parameterized reads and writes. [Bun SQLite documentation](https://bun.com/docs/runtime/sqlite)

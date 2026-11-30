@@ -45,7 +45,13 @@ bun test
 bun run build
 ```
 
-The build renders the current SQLite content as static pages in `dist/` with relative-to-origin links, local JavaScript, styles, and artwork. Serve that directory at a host's root. The local preview adds the author sidebar separately. Keep research drafts in the author notebook until they are ready to appear in an entry. Every entry in the pilot database is included in the static build.
+The build renders the current SQLite content as static pages in `docs/` with relative-to-origin links, local JavaScript, styles, and artwork. The build writes the custom domain to `docs/CNAME` and includes `docs/.nojekyll` so Pages serves the generated files directly. The local preview adds the author sidebar separately. Keep research drafts in the author notebook until they are ready to appear in an entry. Every entry in the pilot database is included in the static build.
+
+### Publish on GitHub Pages
+
+After pushing the repository to GitHub, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/docs**, and save. Set the custom domain to `garden.jostylr.com`. At the DNS provider for `jostylr.com`, point the `garden` CNAME record to `<repository-owner>.github.io`, using the GitHub account or organization that owns the repository. Enable **Enforce HTTPS** when GitHub makes it available.
+
+For later updates, run `bun run build` locally and commit the regenerated `docs/` with the source changes before pushing.
 
 The ignored `db/` and `notes/` directories hold the author's durable local work. Stop the server before copying those directories for a file-level backup. Reader data is stored separately in each browser and is backed up through My Garden.
 

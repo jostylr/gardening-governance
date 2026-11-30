@@ -12,6 +12,8 @@ test("Shared links resolve in static output and private author controls stay loc
   const dir=mkdtempSync(join(tmpdir(),"garden-build-")), db=openGarden(":memory:");
   try{
     const pages=renderPages(readGarden(db));expect(build(db,dir)).toBe(pages.size);
+    expect(readFileSync(join(dir,"CNAME"),"utf8")).toBe("garden.jostylr.com\n");
+    expect(readFileSync(join(dir,".nojekyll"),"utf8")).toBe("");
     for(const [route,html] of pages){
       expect(readFileSync(join(dir,route,"index.html"),"utf8")).toBe(html);
       expect(html).not.toMatch(/__author|to-deal-with\.md|author-panel/);
