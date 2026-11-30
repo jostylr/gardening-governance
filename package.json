@@ -1,0 +1,11 @@
+{
+  "name": "gardening-governance",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/dev.js",
+    "build": "bun src/build.js",
+    "notes:handle": "bun src/handle.js",
+    "test": "bun test"
+  }
+}
