@@ -17,6 +17,8 @@ test("Shared links resolve in static output and private author controls stay loc
     for(const [route,html] of pages){
       expect(readFileSync(join(dir,route,"index.html"),"utf8")).toBe(html);
       expect(html).not.toMatch(/__author|to-deal-with\.md|author-panel/);
+      const anchors=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+      expect(new Set(anchors).size).toBe(anchors.length);
       for(const [,href] of html.matchAll(/href="(\/[^"]*)"/g)){
         const [path,anchor]=href.split("#");if(path.startsWith("/assets/"))continue;
         expect(pages.has(path)).toBe(true);
@@ -30,7 +32,7 @@ test("Editing survives restart, updates markup, and rejects stale revisions",()=
   let db=openGarden(file);
   try{
     const edit=exportEntry(db,"prices");edit.blocks[0].body="A revised <passage>.";
-    expect(applyEntry(db,edit)).toBe(2);expect(()=>applyEntry(db,edit)).toThrow("changed");
+    expect(applyEntry(db,edit)).toBe(edit.revision+1);expect(()=>applyEntry(db,edit)).toThrow("changed");
     db.close();db=openGarden(file);
     expect(renderPages(readGarden(db)).get("/read/prices/")).toContain("A revised &lt;passage&gt;.");
   }finally{db.close();rmSync(dir,{recursive:true,force:true})}
@@ -65,7 +67,7 @@ test("The curriculum upgrade preserves an edited pilot database and installs com
       PRAGMA user_version=1;`);
     db.close();db=openGarden(file);
     expect(exportEntry(db,"prices").summary).toBe(revised.summary);
-    expect(exportEntry(db,"prices").revision).toBe(2);
+    expect(exportEntry(db,"prices").revision).toBe(revised.revision+1);
     const lessons=readGarden(db).filter(e=>e.lesson);
     const pages=renderPages(readGarden(db));
     const pairs=new Set();
@@ -84,6 +86,36 @@ test("The curriculum upgrade preserves an edited pilot database and installs com
     db.close();db=openGarden(file);
     expect(db.query("SELECT count(*) AS n FROM lesson").get().n).toBe(lessons.length);
   }finally{db.close();rmSync(dir,{recursive:true,force:true})}
+});
+
+test("The reading review refreshes untouched material once and preserves local revisions and cards",()=>{
+  const dir=mkdtempSync(join(tmpdir(),"garden-review-")), file=join(dir,"existing.sqlite");
+  let db=openGarden(file);
+  try {
+    const reviewed=exportEntry(db,"bohm-marx-exchange");
+    expect(reviewed.blocks.map(b=>b.id)).toContain("calculation");
+    const cards=db.query("SELECT * FROM lesson ORDER BY entry_id").all();
+    db.exec(`DELETE FROM block WHERE entry_id='bohm-marx-exchange' AND id IN ('calculation','prices','inputs');
+      DELETE FROM citation WHERE entry_id='bohm-marx-exchange' AND ordinal=0;
+      UPDATE citation SET url='https://example.org/old' WHERE entry_id='prices';
+      UPDATE entry SET revision=1;
+      PRAGMA user_version=4;`);
+    const stale=exportEntry(db,"bohm-marx-exchange");
+    const local=exportEntry(db,"pullman-strike");
+    local.blocks[0].body="My interpretation of the strike.";
+    local.sources[0].locator="My annotated copy.";
+    local.revision=applyEntry(db,local);
+    for(let i=0;i<2;i++){
+      db.close();db=openGarden(file);
+      expect(exportEntry(db,"pullman-strike")).toEqual(local);
+      expect(exportEntry(db,"bohm-marx-exchange")).toEqual(reviewed);
+      expect(exportEntry(db,"prices").sources[0].url).toContain("econlib.org");
+      expect(exportEntry(db,"marx-surplus").revision).toBe(1);
+      expect(db.query("SELECT * FROM lesson ORDER BY entry_id").all()).toEqual(cards);
+      expect(()=>applyEntry(db,stale)).toThrow("changed");
+      expect(db.query("PRAGMA foreign_key_check").all()).toEqual([]);
+    }
+  } finally {db.close();rmSync(dir,{recursive:true,force:true})}
 });
 
 // Reopen an installation from each release through the same entry point as the local server.
@@ -116,7 +148,7 @@ for (const [oldVersion,existingCourses,editedId] of [[2,11,"economic-calculation
       for(let startup=0;startup<2;startup++) {
         db.close();
         db=openGarden(file);
-        expect(db.query("PRAGMA user_version").get().user_version).toBe(4);
+        expect(db.query("PRAGMA user_version").get().user_version).toBe(5);
         expect(db.query("PRAGMA foreign_key_check").all()).toEqual([]);
         expect(db.query("SELECT * FROM course WHERE ordinal < ? ORDER BY ordinal").all(existingCourses)).toEqual(originalCourses);
         expect(db.query("SELECT * FROM lesson WHERE entry_id=?").get(editedId)).toEqual(originalCard);

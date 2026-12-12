@@ -47,7 +47,7 @@ export const voicesUnit = [
     ], [
       ["Thomas E. Woods Jr. · Meltdown", "Mises Institute book page, 2009, overview of the book’s case on interest rates, housing subsidies, and bailouts", "https://mises.org/library/book/meltdown"],
       ["Thomas E. Woods Jr. · Why the Downturn?", "Author’s 10 February 2009 account of the book's purpose and treatment of the housing bubble", "https://mises.org/mises-daily/why-downturn"],
-      ["Financial Crisis Inquiry Commission · The Financial Crisis Inquiry Report", "2011, Conclusions of the Financial Crisis Inquiry Commission and the two sets of dissenting views", "https://fcic.law.stanford.edu/report"],
+      ["Financial Crisis Inquiry Commission · The Financial Crisis Inquiry Report", "2011, Conclusions of the Financial Crisis Inquiry Commission and the two sets of dissenting views", "https://www.govinfo.gov/content/pkg/GPO-FCIC/pdf/GPO-FCIC.pdf"],
       ["Bob Murphy and Tom Woods · Contra Krugman Live", "Seattle, 21 May 2016, episode begins at 9:45, Woods's closing remarks at 41:12", "https://mises.org/podcasts/contra-krugman-demolishing-economic-myths-2016-election/contra-krugman-live"]
     ], ["austrian-cycle","monetary-transmission","woods-party-microphone"],
     "Two lenders operated under the same national monetary policy. One made far more loans that later defaulted. Which comparison would you pursue first?",

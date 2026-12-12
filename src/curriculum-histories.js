@@ -42,7 +42,7 @@ export default {
       ],[
         ["Julius K. Nyerere, Ujamaa: Essays on Socialism","Socialism and Rural Development, p. 131, voluntariness and the government's role","https://www.maktaba.org/download/file/1237/Ujamaa_Julius_kambarage_nyerere.pdf"],
         ["World Bank, Tanzania sectoral development report","Discussion of the 1973 presidential circular and changes from voluntary ujamaa to compulsory villagization","https://documents1.worldbank.org/curated/en/140991468914352306/pdf/Sectoral-development.pdf"],
-        ["Tanzania Human Development Report 2017","Agricultural and rural transformation, section on villagization and its initial voluntary approach","https://esrf.or.tz/wp-content/uploads/2021/01/THDR-2017_Main-Report_A4.pdf"]
+        ["Tanzania Human Development Report 2017","§3.3.1, Agricultural and rural transformation · initial voluntary approach and the 1973 change","https://hdr.undp.org/system/files/documents/thdr2017launch.pdf#page=78"]
       ],["anarchist-federation","irrigation","soviet-collective-farms"],
       "A district can finance a clinic network using either rule. Which should guide public spending?",
       "Fund a clinic for a voluntary new settlement and maintain mobile visits for dispersed households.", "Choose clinic sites by expected patient coverage and fund transport for people who remain distant."),

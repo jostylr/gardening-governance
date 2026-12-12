@@ -113,9 +113,8 @@ export function courseGuide(entries, {link, label, intro, esc, page, entryLink})
     return '<h2>'+ (deck ? 'Deck sections' : 'Course sections') +'</h2><nav class="stage-index" aria-label="Sections">'+contents+'</nav>'+
       sections.map(({id,title,start},i)=>`<section class="stage" id="${id}"><h2>${esc(title)}</h2>${makeList(c.lessons.slice(start,sections[i+1]?.start),start+1)}</section>`).join("");
   }
-  function relatedComparisons(c) {
-    if (!courseSections[c.id]) return "";
-    const subjects=new Set(c.lessons.map(e=>e.id));
+  function relatedComparisons(readings) {
+    const subjects=new Set(readings.map(e=>e.id));
     const matches=comparisons.filter(([, ,sides])=>sides.some(([, ,...refs])=>refs.some(ref=>subjects.has(ref.split("#")[0]))));
     if (!matches.length) return "";
     return '<details class="related-comparisons"><summary>Side-by-side readings</summary><ul>'+matches.map(([id,title])=>"<li>"+link("/compare/"+id+"/",title)+"</li>").join("")+"</ul></details>";
@@ -126,7 +125,7 @@ export function courseGuide(entries, {link, label, intro, esc, page, entryLink})
     const follow=companion.length ? '<hr><h2>Read alongside</h2><ul>'+companion.map(([href,title])=>"<li>"+link(href,title)+"</li>").join("")+"</ul>" : "";
     page(courseUrl(c),c.title,link("/courses/","Course sequence","crumb")+intro(courseLabel(c)+" · "+c.lessons.length+" lessons",c.title,c.summary)+
       `<div class="course-layout"><div>${sequence(c,lessonList,courseUrl(c))}</div><aside class="side study-side"><h2>Learning goal</h2><p>${esc(teaching[c.id].goal)}</p>
-      <a class="button" data-continue="${c.id}" href="${lessonUrl(c.lessons[0])}">Start reading</a><p data-course-progress="${c.id}"></p>${link("/cards/decks/"+c.id+"/","Practice the course cards","under")}${relatedComparisons(c)}${follow}</aside></div>`+exercise(c)+
+      <a class="button" data-continue="${c.id}" href="${lessonUrl(c.lessons[0])}">Start reading</a><p data-course-progress="${c.id}"></p>${link("/cards/decks/"+c.id+"/","Practice the course cards","under")}${relatedComparisons(c.lessons)}${follow}</aside></div>`+exercise(c)+
       (next?`<p class="continue">${label("Next course")}${link(courseUrl(next),next.title)}</p>`:""));
   }
   function lessonContext(e) {
@@ -153,9 +152,9 @@ export function courseGuide(entries, {link, label, intro, esc, page, entryLink})
   const compareIndex=tiles(comparisons,([id,title,sides])=>tile("/compare/"+id+"/","Comparison",title,sides.map(s=>s[0]).join(" · ")));
   for(const [id,title,sides,task] of comparisons){
     page("/compare/"+id+"/",title,link("/compare/","All comparisons","crumb")+intro("Compare readings",title,"Read each position in its own terms, then apply the comparison to a shared problem.")+
-      `<div class="options">${sides.map(([name,body,...refs])=>`<article><h2>${esc(name)}</h2><p>${esc(body)}</p><div class="reading-links">${refs.map(entryLink).join("")}</div></article>`).join("")}</div><section class="assignment"><h2>Test the distinction</h2><p>${esc(task)}</p></section>`);
+      `<div class="options${sides.length===3?" three-readings":""}">${sides.map(([name,body,...refs])=>`<article><h2>${esc(name)}</h2><p>${esc(body)}</p><div class="reading-links">${refs.map(entryLink).join("")}</div></article>`).join("")}</div><section class="assignment"><h2>Test the distinction</h2><p>${esc(task)}</p></section>`);
   }
-  return {courses, lessons, shortNav, deckTiles, lessonContext, compareIndex};
+  return {courses, lessons, shortNav, deckTiles, lessonContext, compareIndex, relatedComparisons};
 }
 
 export function voteForm(id) {

@@ -1,7 +1,24 @@
 import { Database } from "bun:sqlite";
 import { mkdirSync } from "node:fs";
-import { foundationCourses, specialistCourses, inquiryCourses } from "./curriculum.js";
+import { courses, foundationCourses, specialistCourses, inquiryCourses } from "./curriculum.js";
 import { entries, references, relations } from "./seed.js";
+
+function insertPassages(db,id,blocks,sources) {
+  blocks.forEach(([key,title,body],i) => db.query("INSERT INTO block VALUES(?,?,?,?,?)").run(id,key,i,title,body));
+  sources.forEach((ref,i) => db.query("INSERT INTO citation VALUES(?,?,?,?,?)").run(id,i,...ref));
+}
+
+// Only these readings changed in the fifth release. Local edits advance revision
+// through edit.js. Leave those copies intact, including their author citations.
+const reviewed = new Set([
+  "factory", "prices", "surplus", "irrigation", "capitalism", "socialism", "hayek", "cutrone", "ostrom",
+  "market-or-capitalism", "private-enterprise", "cooperative-commonwealth", "anarchist-federation",
+  "exit-and-voice", "liberty-and-voice", "unemployment-measures", "minimum-wage-evidence",
+  "income-and-work", "insurance-and-health", "transition-audit", "ujamaa-villages",
+  "dubois-on-reconstruction", "bohm-marx-exchange", "pullman-strike", "kibbutz-reform",
+  "commune-balance-sheet", "woods-meltdown", "libertarian-vote-record", "money-rations-and-marks",
+  "money-digital-promises", "money-design-lab"
+]);
 
 function installCourses(db,courses,firstOrdinal) {
   const insert = db.query("INSERT INTO entry(id,kind,title,summary) VALUES(?,?,?,?)");
@@ -9,8 +26,7 @@ function installCourses(db,courses,firstOrdinal) {
     db.query("INSERT INTO course VALUES(?,?,?,?)").run(c.id,firstOrdinal+index,c.title,c.summary);
     for (const [ordinal,l] of c.lessons.entries()) {
       insert.run(l.id,l.kind,l.title,l.summary);
-      l.blocks.forEach(([key,title,body],i) => db.query("INSERT INTO block VALUES(?,?,?,?,?)").run(l.id,key,i,title,body));
-      l.sources.forEach((ref,i) => db.query("INSERT INTO citation VALUES(?,?,?,?,?)").run(l.id,i,...ref));
+      insertPassages(db,l.id,l.blocks,l.sources);
       db.query("INSERT INTO lesson VALUES(?,?,?,?,?,?)").run(l.id,c.id,ordinal,l.card.prompt,l.card.a,l.card.b);
     }
   }
@@ -33,8 +49,7 @@ export function openGarden(path = "db/garden.sqlite") {
     `);
     for (const [id,kind,title,summary,blocks] of entries) {
       db.query("INSERT INTO entry(id,kind,title,summary) VALUES(?,?,?,?)").run(id,kind,title,summary);
-      blocks.forEach(([key,heading,body], i) => db.query("INSERT INTO block VALUES(?,?,?,?,?)").run(id,key,i,heading,body));
-      (references[id] || []).forEach((ref,i) => db.query("INSERT INTO citation VALUES(?,?,?,?,?)").run(id,i,...ref));
+      insertPassages(db,id,blocks,references[id] || []);
     }
     for(const edge of relations) db.query("INSERT INTO relation VALUES(?,?,?)").run(...edge);
     db.exec("PRAGMA user_version = 1");
@@ -65,6 +80,19 @@ export function openGarden(path = "db/garden.sqlite") {
     const {next} = db.query("SELECT coalesce(max(ordinal), -1) + 1 AS next FROM course").get();
     installCourses(db,inquiryCourses,next);
     db.exec("PRAGMA user_version = 4");
+  }).immediate();
+  db.transaction(() => {
+    if (db.query("PRAGMA user_version").get().user_version !== 4) return;
+    const revise = db.query("UPDATE entry SET revision=2 WHERE id=? AND revision=1");
+    function refresh(id,blocks,sources) {
+      if (!reviewed.has(id) || !revise.run(id).changes) return;
+      db.query("DELETE FROM block WHERE entry_id=?").run(id);
+      db.query("DELETE FROM citation WHERE entry_id=?").run(id);
+      insertPassages(db,id,blocks,sources);
+    }
+    for (const [id,,,,blocks] of entries) refresh(id,blocks,references[id] || []);
+    for (const course of courses) for (const l of course.lessons) refresh(l.id,l.blocks,l.sources);
+    db.exec("PRAGMA user_version = 5");
   }).immediate();
   return db;
 }

@@ -5,3 +5,6 @@
 .stage-index{display:flex;flex-wrap:wrap;gap:.65rem 1.45rem;margin:1.5rem 0 2rem;border-block:1px solid var(--line);padding:.8rem 0;font-size:.92rem}.stage{margin:2.2rem 0 3rem;scroll-margin-top:1rem}.stage>h2{margin-bottom:.7rem}.catalog .tile h2{line-height:1.22}
 
 .related-comparisons{margin-top:1.2rem;padding-top:.8rem;border-top:1px solid var(--line)}.related-comparisons ul{padding-left:1.3rem}.related-comparisons li{margin:.55rem 0}
+.options.three-readings{grid-template-columns:1fr}
+.three-readings article:nth-child(3){background:#e3eceb}
+@media(min-width:1050px){.options.three-readings{grid-template-columns:repeat(3,minmax(0,1fr))}}
